@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <title>Histórico - Translator</title>
+</head>
+<body>
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .history-container {
+            max-width: 960px;
+            margin-top: 50px;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1, .intro-text {
+            text-align: center;
+        }
+        
+        .intro-text {
+            margin-bottom: 2rem;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .translation-card {
+            margin-bottom: 1rem;
+            border-left: 4px solid #0d6efd;
+        }
+
+        .translation-date {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .translation-languages {
+            font-weight: bold;
+        }
+
+        .no-history {
+            text-align: center;
+            padding: 2rem;
+            color: #6c757d;
+        }
+
+        .filter-form {
+            margin-bottom: 1rem;
+        }
+    </style>
+    <div class="container history-container">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-primary">← Voltar ao Tradutor</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">Sair</a>
+        </div>
+        
+        <h1>Histórico de Traduções</h1>
+        <div class="intro-text">Veja todas as suas traduções anteriores</div>
+        
+        <div class="filter-form">
+            <form method="GET" action="{{ url_for('history') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label for="target_language" class="form-label">Filtrar por idioma:</label>
+                    <select name="target_language" id="target_language" class="form-select">
+                        <option value="">Todos os idiomas</option>
+                        <option value="en" {% if filter_language == 'en' %}selected{% endif %}>English</option>
+                        <option value="it" {% if filter_language == 'it' %}selected{% endif %}>Italian</option>
+                        <option value="ja" {% if filter_language == 'ja' %}selected{% endif %}>Japanese</option>
+                        <option value="ru" {% if filter_language == 'ru' %}selected{% endif %}>Russian</option>
+                        <option value="de" {% if filter_language == 'de' %}selected{% endif %}>German</option>
+                        <option value="pt" {% if filter_language == 'pt' %}selected{% endif %}>Portuguese</option>
+                        <option value="es" {% if filter_language == 'es' %}selected{% endif %}>Spanish</option>
+                        <option value="fr" {% if filter_language == 'fr' %}selected{% endif %}>French</option>
+                        <option value="zh" {% if filter_language == 'zh' %}selected{% endif %}>Chinese</option>
+                        <option value="ar" {% if filter_language == 'ar' %}selected{% endif %}>Arabic</option>
+                        <option value="ko" {% if filter_language == 'ko' %}selected{% endif %}>Korean</option>
+                        <option value="hi" {% if filter_language == 'hi' %}selected{% endif %}>Hindi</option>
+                        <option value="tr" {% if filter_language == 'tr' %}selected{% endif %}>Turkish</option>
+                        <option value="nl" {% if filter_language == 'nl' %}selected{% endif %}>Dutch</option>
+                        <option value="pl" {% if filter_language == 'pl' %}selected{% endif %}>Polish</option>
+                        <option value="sv" {% if filter_language == 'sv' %}selected{% endif %}>Swedish</option>
+                        <option value="el" {% if filter_language == 'el' %}selected{% endif %}>Greek</option>
+                        <option value="he" {% if filter_language == 'he' %}selected{% endif %}>Hebrew</option>
+                        <option value="uk" {% if filter_language == 'uk' %}selected{% endif %}>Ukrainian</option>
+                        <option value="vi" {% if filter_language == 'vi' %}selected{% endif %}>Vietnamese</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="search_text" class="form-label">Buscar texto:</label>
+                    <input type="text" class="form-control" id="search_text" name="search_text" value="{{ search_text }}">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                </div>
+            </form>
+        </div>
+        
+        {% if translations %}
+            {% for translation in translations %}
+            <div class="card translation-card">
+                <div class="card-body">
+                    <div class="translation-date">{{ translation.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
+                    <div class="translation-languages">{{ translation.source_language }} → {{ translation.target_language }}</div>
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <h5>Texto Original:</h5>
+                            <p>{{ translation.original_text }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Tradução:</h5>
+                            <p>{{ translation.translated_text }}</p>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <a href="{{ url_for('reuse_translation', translation_id=translation.id) }}" class="btn btn-sm btn-outline-primary">Reutilizar</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-history">
+                <p>Você ainda não tem traduções salvas.</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">Fazer uma tradução</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <title>Translator</title>
+</head>
+<body>
+    <style>
+        body {
+            background-color: #f8f9fa; /* Um cinza claro para o fundo */
+        }
+
+        .translator-container {
+            max-width: 960px; /* Limita a largura máxima para melhor leitura */
+            margin-top: 50px; /* Espaço no topo da página */
+            background-color: white;
+            padding: 2rem; /* Espaçamento interno generoso */
+            border-radius: 8px; /* Bordas arredondadas */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); /* Sombra suave */
+        }
+
+        h1, .intro-text {
+            text-align: center; /* Centraliza o título e a descrição */
+        }
+        
+        .intro-text {
+            margin-bottom: 2rem; /* Mais espaço abaixo da descrição */
+        }
+
+        /* Ajusta a altura mínima das áreas de texto e permite redimensionamento vertical */
+        textarea.form-control {
+            min-height: 250px;
+            resize: vertical; 
+        }
+
+        .btn-translate {
+            width: 100%;
+            height: 100%; /* Faz o botão ter a mesma altura do seletor de idioma */
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+            margin-bottom: 1rem;
+            font-style: italic;
+            color: #6c757d;
+        }
+    </style>
+    <div class="container translator-container">
+        <div class="nav-container">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('history') }}" class="btn btn-outline-primary">Ver Histórico</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">Sair</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline-primary">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-success">Registrar</a>
+            {% endif %}
+        </div>
+
+        {% if current_user.is_authenticated %}
+            <div class="user-info">
+                Logado como: {{ current_user.username }}
+            </div>
+        {% endif %}
+        
+        <h1>Translator</h1>
+        <div class="intro-text">Digite o texto que deseja traduzir, escolha o idioma e clique em Traduzir!</div>
+        
+        <form method="POST">
+            <!-- Linha para as áreas de texto -->
+            <div class="row g-3">
+                <!-- Coluna da Esquerda: Texto Original -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="text-input" class="form-label">Seu Texto:</label>
+                        <button type="button" class="btn btn-primary" onclick="reconhecerFala()">Falar</button>
+                        <textarea name="text" id="text-input" cols="20" rows="10" class="form-control">{{ original_text }}</textarea>
+                    </div>
+                </div>
+                <!-- Coluna da Direita: Texto Traduzido -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="result-output" class="form-label">Tradução:</label>
+                        <button type="button" class="btn btn-primary" onclick="copiarTexto()">Copiar</button>
+                        <button type="button" class="btn btn-primary" onclick="ouvirTexto()">Falar</button>
+                        <textarea readonly name="result" id="result-output" cols="20" rows="10" class="form-control">{{ translated_text }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Linha para os controlos (Idioma e Botão) -->
+            <div class="row g-3 mt-3 align-items-end">
+                <!-- Coluna para o seletor de idioma -->
+                <div class="col-md-10">
+                    <div class="form-group">
+                        <label for="language" class="form-label">Traduzir Para:</label>
+                        <select name="language" id="language" class="form-select">
+                            <option value="en" {% if target_language == 'en' %}selected{% endif %}>English</option>
+                            <option value="it" {% if target_language == 'it' %}selected{% endif %}>Italian</option>
+                            <option value="ja" {% if target_language == 'ja' %}selected{% endif %}>Japanese</option>
+                            <option value="ru" {% if target_language == 'ru' %}selected{% endif %}>Russian</option>
+                            <option value="de" {% if target_language == 'de' %}selected{% endif %}>German</option>
+                            <option value="pt" {% if target_language == 'pt' %}selected{% endif %}>Portuguese</option>
+                            <option value="es" {% if target_language == 'es' %}selected{% endif %}>Spanish</option>
+                            <option value="fr" {% if target_language == 'fr' %}selected{% endif %}>French</option>
+                            <option value="zh" {% if target_language == 'zh' %}selected{% endif %}>Chinese</option>
+                            <option value="ar" {% if target_language == 'ar' %}selected{% endif %}>Arabic</option>
+                            <option value="ko" {% if target_language == 'ko' %}selected{% endif %}>Korean</option>
+                            <option value="hi" {% if target_language == 'hi' %}selected{% endif %}>Hindi</option>
+                            <option value="tr" {% if target_language == 'tr' %}selected{% endif %}>Turkish</option>
+                            <option value="nl" {% if target_language == 'nl' %}selected{% endif %}>Dutch</option>
+                            <option value="pl" {% if target_language == 'pl' %}selected{% endif %}>Polish</option>
+                            <option value="sv" {% if target_language == 'sv' %}selected{% endif %}>Swedish</option>
+                            <option value="el" {% if target_language == 'el' %}selected{% endif %}>Greek</option>
+                            <option value="he" {% if target_language == 'he' %}selected{% endif %}>Hebrew</option>
+                            <option value="uk" {% if target_language == 'uk' %}selected{% endif %}>Ukrainian</option>
+                            <option value="vi" {% if target_language == 'vi' %}selected{% endif %}>Vietnamese</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Coluna para o botão de traduzir -->
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success btn-translate">Traduzir</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <script>
+    function copiarTexto() {
+  const texto = document.getElementById("result-output").value;
+  navigator.clipboard.writeText(texto).then(() => {
+    alert("Texto copiado com sucesso");
+  }).catch(err => {
+    alert("Erro ao copiar texto: " + err);
+  });
+}
+
+function ouvirTexto() {
+  const texto = document.getElementById("result-output").value;
+  const utterance = new SpeechSynthesisUtterance(texto);
+  utterance.lang = "{{ target_language }}";
+  speechSynthesis.speak(utterance);
+}
+
+function reconhecerFala() {
+  // Compatibilidade com diferentes navegadores
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Reconhecimento de voz não é suportado neste navegador.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "pt-PT"; // Altere o idioma conforme necessário
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = function() {
+    alert("Fale agora...");
+  };
+
+  recognition.onerror = function(event) {
+    alert("Erro no reconhecimento de voz: " + event.error);
+  };
+
+  recognition.onresult = function(event) {
+    const textoReconhecido = event.results[0][0].transcript;
+    document.getElementById("text-input").value += textoReconhecido;
+  };
+
+  recognition.start();
+}
+    </script>
+</body>
+</html>
+
